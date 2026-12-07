@@ -55,11 +55,13 @@ ev_rows <- lapply(final$new_rep_97_ID, function(rep_id) {
          nqqhnn_identity = if (length(nq)) max(id_nq) else NA_real_,
          variable_region_nearest_reference = if (length(vr)) ref_names[which.max(id_vr)] else NA_character_,
          variable_region_identity = if (length(vr)) max(id_vr) else NA_real_,
-         terminal_missing_5_bp = 3 * sum(seq_along(x) < first & nr),
-         terminal_missing_3_bp = 3 * sum(seq_along(x) > last & nr),
-         deletion_conserved_bp = 3 * sum(del_cols & !in_nq & !in_vr),
-         missing_nqqhnn_bp = 3 * sum(del_cols & in_nq),
-         variable_region_missing_bp = 3 * sum(del_cols & in_vr),    # informational
+         terminal_missing_5_aa = sum(seq_along(x) < first & nr),
+         terminal_missing_3_aa = sum(seq_along(x) > last & nr),
+         deletion_conserved_aa = sum(del_cols & !in_nq & !in_vr),
+         # net residues missing in the NQQHNN zone (residues of the nearest reference minus residues of the sequence),
+         # so a residue that the alignment places in another column of the zone is not counted as missing
+         missing_nqqhnn_aa = max(0L, sum(nr & in_nq) - sum(ng & in_nq)),
+         variable_region_missing_aa = sum(del_cols & in_vr),    # informational
          variable_region_residues = sum(ng & in_vr),                # flagged only if very short, see rules
          inserted_residues = sum(ng & !nr),
          across = list(setNames(id_all, ref_names)))
@@ -100,9 +102,9 @@ ev <- ev %>% left_join(tr %>% select(new_rep_97_ID = id, strand, frame, n_intern
 ev$flags <- apply(ev, 1, function(r) {
   f <- character()
   if (as.integer(r[["n_internal_stops"]]) > rules$internal_stops$max) f <- c(f, "internal_stop")
-  if (as.numeric(r[["deletion_conserved_bp"]]) > rules$conserved_regions$max_deletion_bp) f <- c(f, "deletion_conserved_region")
-  if (max(as.numeric(r[["terminal_missing_5_bp"]]), as.numeric(r[["terminal_missing_3_bp"]])) > rules$conserved_regions$max_terminal_missing_bp) f <- c(f, "end_missing")
-  if (as.numeric(r[["missing_nqqhnn_bp"]]) > rules$nqqhnn_zone$max_missing_bp) f <- c(f, "nqqhnn_deletion")
+  if (as.numeric(r[["deletion_conserved_aa"]]) > rules$conserved_regions$max_deletion_residues) f <- c(f, "deletion_conserved_region")
+  if (max(as.numeric(r[["terminal_missing_5_aa"]]), as.numeric(r[["terminal_missing_3_aa"]])) > rules$conserved_regions$max_terminal_missing_residues) f <- c(f, "end_missing")
+  if (as.numeric(r[["missing_nqqhnn_aa"]]) > rules$nqqhnn_zone$max_missing_residues) f <- c(f, "nqqhnn_deletion")
   if (length(vr) && !is.null(rules$variable_region$min_residues) && as.numeric(r[["variable_region_residues"]]) < rules$variable_region$min_residues) f <- c(f, "variable_region_short")
   if (r[["chimera"]] == "TRUE") f <- c(f, "possible_chimera")
   paste(f, collapse = ", ")
@@ -157,11 +159,11 @@ sheet <- out %>% transmute(
   variable_region_nearest_reference, variable_region_identity = round(variable_region_identity, 4),
   nqqhnn_nearest_reference, nqqhnn_identity = round(nqqhnn_identity, 4),
   library_exact_match, library_best_identity = round(library_best_identity, 4), library_labels_best, library_top_hits, library_endogenous,
-  n_internal_stops, terminal_missing_5_bp, terminal_missing_3_bp, deletion_conserved_bp, missing_nqqhnn_bp, variable_region_missing_bp, variable_region_residues, inserted_residues,
+  n_internal_stops, terminal_missing_5_aa, terminal_missing_3_aa, deletion_conserved_aa, missing_nqqhnn_aa, variable_region_missing_aa, variable_region_residues, inserted_residues,
   strand, frame, Sequence = sub("\\*$", "", protein))
 
 legend <- tibble(column = c("Subtype, Endogenous, Unsure, Note", "suggested_subtype / confidence / basis", "flags",
-                            "nearest_reference*", "other_subtype_reference*", "variable_region_*", "nqqhnn_*", "library_*", "terminal_missing / deletion_conserved / missing_nqqhnn / inserted", "sample_id"),
+                            "nearest_reference*", "other_subtype_reference*", "variable_region_*", "nqqhnn_*", "library_*", "terminal_missing / deletion_conserved / missing_nqqhnn_aa / inserted", "sample_id"),
   meaning = c("Yellow columns, fill these in. Only Subtype is required. Endogenous is optional free text (blank column is ignored, blanks in a partly filled column become unassigned) and gets its own summary sheet. Unsure and Note are kept but not used. See docs/outputs.md.",
               "A suggestion only. high: close match to curated library sequences that agree. check: needs a look. novel: rare, below 80% identity to every reference in the conserved regions and no close library sequence.",
               "internal_stop, deletion_conserved_region, end_missing, nqqhnn_deletion, variable_region_short (non-functional criteria from resources/nonfunctional_rules.yaml), possible_chimera. Only a very short variable region is flagged, other variable region indels are not.",
@@ -170,7 +172,7 @@ legend <- tibble(column = c("Subtype, Endogenous, Unsure, Note", "suggested_subt
               "variable_region_*: nearest reference and identity within the variable region (between ASQQA and LGCSY in the A reference) only; it needs human review. Only a very short region (variable_region_residues below the minimum) is flagged.",
               "Nearest reference and identity within the NQQHNN zone near the start (between GGAEM and PHQPM in the A reference). This zone is variable and some missing residues are allowed.",
               "Nearest curated sequences from resources/subtype_library.tsv (nucleotide identity, label, source analysis).",
-              "Missing or inserted sequence in base pairs / residues relative to the references.",
+              "Missing or inserted sequence in amino acid residues, relative to the sequence's own nearest reference.",
               "Sample with most reads for this sequence."))
 wb <- createWorkbook()
 addWorksheet(wb, "suggestions"); writeData(wb, "suggestions", sheet, headerStyle = createStyle(textDecoration = "bold", border = "bottom"))

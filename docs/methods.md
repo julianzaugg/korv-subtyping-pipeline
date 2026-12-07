@@ -138,7 +138,7 @@ For each representative the pipeline reports:
 - identity restricted to the NQQHNN zone near the start (between the anchors `GGAEM` and `PHQPM`), which varies slightly and tolerates some missing residues;
 - the library evidence above;
 - the number of internal stop codons;
-- sequence missing at the 5' and 3' ends, deletions in conserved regions (excluding the NQQHNN zone and the variable region), missing sequence in the NQQHNN zone and in the variable region, in base pairs, measured against that sequence's own nearest reference, and the number of inserted residues.
+- sequence missing at the 5' and 3' ends, deletions in conserved regions (excluding the NQQHNN zone and the variable region), missing sequence in the NQQHNN zone and in the variable region, in amino acid residues, measured against that sequence's own nearest reference, and the number of inserted residues.
 
 ### 5.6 Flags
 
@@ -147,9 +147,9 @@ A sequence is flagged when any of the following hold (thresholds in `resources/n
 | Flag | Condition |
 |---|---|
 | `internal_stop` | any stop codon before the last residue |
-| `deletion_conserved_region` | more than 4 bp deleted in a conserved region |
-| `end_missing` | more than 4 bp missing at either end |
-| `nqqhnn_deletion` | more than 5 bp missing in the NQQHNN zone |
+| `deletion_conserved_region` | more than 4 residues deleted in a conserved region |
+| `end_missing` | more than 4 residues missing at either end |
+| `nqqhnn_deletion` | more than 5 residues (amino acids) missing in the NQQHNN zone |
 | `variable_region_short` | fewer than 18 residues in the variable region (fewer than any complete reference) |
 | `possible_chimera` | called by `uchime3_denovo` |
 

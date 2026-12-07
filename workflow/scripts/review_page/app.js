@@ -475,9 +475,9 @@
       ["nearest reference", `${esc(e.nearest_reference)} (${fx(e.nearest_reference_identity)})`],
       ["other subtype", `${esc(e.other_subtype_reference)} (${fx(e.other_subtype_identity)}), margin ${fx(e.margin_to_other_subtype)}`],
       ["conserved identity", fx(e.conserved_identity)],
-      ["variable region", `${fx(e.variable_region_identity)} to ${esc(e.variable_region_nearest_reference)}; ${esc(e.variable_region_residues)} residues, ${esc(e.variable_region_missing_bp)} bp missing`],
-      ["NQQHNN zone", `${fx(e.nqqhnn_identity)}; ${esc(e.missing_nqqhnn_bp)} bp missing`],
-      ["stops / ends", `${esc(e.n_internal_stops)} internal stops; missing 5' ${esc(e.terminal_missing_5_bp)} bp, 3' ${esc(e.terminal_missing_3_bp)} bp; conserved deletion ${esc(e.deletion_conserved_bp)} bp; inserted ${esc(e.inserted_residues)}`],
+      ["variable region", `${fx(e.variable_region_identity)} to ${esc(e.variable_region_nearest_reference)}; ${esc(e.variable_region_residues)} residues, ${esc(e.variable_region_missing_aa)} aa missing`],
+      ["NQQHNN zone", `${fx(e.nqqhnn_identity)}; ${esc(e.missing_nqqhnn_aa)} aa missing`],
+      ["stops / ends", `${esc(e.n_internal_stops)} internal stops; missing 5' ${esc(e.terminal_missing_5_aa)} aa, 3' ${esc(e.terminal_missing_3_aa)} aa; conserved deletion ${esc(e.deletion_conserved_aa)} aa; inserted ${esc(e.inserted_residues)}`],
       ["library", `${e.library_exact_match ? "exact match; " : ""}best ${fx(e.library_best_identity)} ${esc(e.library_labels_best)}${e.library_endogenous ? " (endogenous " + esc(e.library_endogenous) + ")" : ""}`],
       ["library hits", top || "none"], ["per sample", ps || "none"],
     ];

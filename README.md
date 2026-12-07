@@ -178,7 +178,7 @@ You fill in the four yellow ones (`Subtype` is required) and the rest is evidenc
 - `high`: a close match (at least 99.5% nucleotide identity) to curated library sequences that agree.
   `check`: needs a look (library labels disagree, lower identity, or flags).
   `novel`: rare, below 80% identity to every A-N reference in the conserved regions and no close library sequence.
-- Flags follow `resources/nonfunctional_rules.yaml`: internal stop codons, deletions in conserved regions (over 4 bp), sequence missing at the ends, missing residues in the NQQHNN zone (over 5 bp), possible chimeras.
+- Flags follow `resources/nonfunctional_rules.yaml`: internal stop codons, deletions in conserved regions (over 4 amino acids), sequence missing at the ends, missing residues in the NQQHNN zone (over 5 amino acids), possible chimeras.
   Indels in the variable region (between `ASQQA` and `LGCSY`) are not flagged, they are shown in the evidence columns and the figures for the expert to judge. The one exception is a region with fewer than 18 residues (`variable_region_short`), which is almost always non-functional.
   All thresholds are editable.
 - The library `resources/subtype_library.tsv` was built from 21 legacy jobs by `tools/build_subtype_library.R`.

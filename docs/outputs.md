@@ -167,9 +167,9 @@ Flags:
 | Flag | Raised when |
 |---|---|
 | `internal_stop` | a stop codon before the last residue |
-| `deletion_conserved_region` | more than 4 bp missing inside the sequence, outside the NQQHNN zone and the variable region |
-| `end_missing` | more than 4 bp missing at the 5' or the 3' end |
-| `nqqhnn_deletion` | more than 5 bp missing in the NQQHNN zone |
+| `deletion_conserved_region` | more than 4 residues missing inside the sequence, outside the NQQHNN zone and the variable region |
+| `end_missing` | more than 4 residues missing at the 5' or the 3' end |
+| `nqqhnn_deletion` | more than 5 residues (amino acids) missing in the NQQHNN zone |
 | `variable_region_short` | fewer than 18 residues in the variable region, which is fewer than any complete reference (KoRV-A has 18). In the curated library 17 of the 18 such sequences without a stop codon are non-functional. In two previously assigned datasets it marks 43 of 60 non-functional sequences and none of the 102 with a functional label |
 | `possible_chimera` | called by `uchime3_denovo` |
 
@@ -181,7 +181,7 @@ Other indels in the variable region are not flagged: they are expected and are f
 ### 4.4 Nearest references
 
 Identities are protein identities over the alignment columns where both sequences have a residue.
-Missing sequence is counted in base pairs (alignment columns times three) against the sequence's own nearest reference.
+Missing sequence is counted in amino acid residues (alignment columns) against the sequence's own nearest reference.
 
 | Column | Content |
 |---|---|
@@ -198,11 +198,11 @@ Missing sequence is counted in base pairs (alignment columns times three) agains
 |---|---|
 | `variable_region_nearest_reference` | the reference most similar within the variable region only (between `ASQQA` and `LGCSY`) |
 | `variable_region_identity` | the identity to it within that region |
-| `variable_region_missing_bp` | bp missing in the region. Informational only |
+| `variable_region_missing_aa` | residues missing in the region. Informational only |
 | `variable_region_residues` | number of residues the sequence has in the region (KoRV-A has 18). Below 18 raises `variable_region_short` |
 | `nqqhnn_nearest_reference` | the reference most similar within the NQQHNN zone near the start (between `GGAEM` and `PHQPM`) |
 | `nqqhnn_identity` | the identity to it within the zone |
-| `missing_nqqhnn_bp` | bp missing in the zone. Flagged above 5 |
+| `missing_nqqhnn_aa` | residues missing in the zone, net of the nearest reference (reference residues minus sequence residues). Flagged above 5 |
 
 The variable region is where subtypes differ by indels, so the call there needs your judgment: compare it with the variable-region figure.
 
@@ -224,8 +224,8 @@ It is searched by nucleotide identity (both strands).
 | Column | Content |
 |---|---|
 | `n_internal_stops` | stop codons before the last residue |
-| `terminal_missing_5_bp`, `terminal_missing_3_bp` | bp missing at the start and at the end, relative to the nearest reference |
-| `deletion_conserved_bp` | bp missing inside the sequence, outside the NQQHNN zone and the variable region |
+| `terminal_missing_5_aa`, `terminal_missing_3_aa` | residues missing at the start and at the end, relative to the nearest reference |
+| `deletion_conserved_aa` | residues missing inside the sequence, outside the NQQHNN zone and the variable region |
 | `inserted_residues` | residues the sequence has where its nearest reference has none |
 | `strand`, `frame` | the strand (`+` or `-`) and reading frame (1 to 3) of the chosen translation |
 | `Sequence` | the protein sequence, without the final stop |
